@@ -29,8 +29,16 @@ Future<bool> isCertificateAllowed(
 /// Fingerprints are compared case-insensitively; whitespace and `:`
 /// separators are ignored.
 bool fingerprintMatches(List<int> der, List<String> allowedFingerprints) {
-  final hash = sha256.convert(der).toString().toUpperCase();
-  return allowedFingerprints
-      .map((fp) => fp.toUpperCase().replaceAll(RegExp(r'[\s:]'), ''))
-      .contains(hash);
+  return hashMatches(sha256.convert(der).toString(), allowedFingerprints);
 }
+
+/// Returns whether the hex string [hash] is in [allowedHashes], ignoring case,
+/// whitespace and `:` separators.
+bool hashMatches(String hash, List<String> allowedHashes) {
+  final normalized = _normalize(hash);
+  return normalized.isNotEmpty &&
+      allowedHashes.map(_normalize).contains(normalized);
+}
+
+String _normalize(String hash) =>
+    hash.toUpperCase().replaceAll(RegExp(r'[\s:]'), '');

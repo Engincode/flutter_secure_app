@@ -8,6 +8,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'certificate_fingerprint.dart';
+import 'device_id_check.dart';
 import 'secure_app_threat_type.dart';
 
 /// RASP (Runtime Application Self-Protection) and Security Service
@@ -277,7 +279,7 @@ class FlutterSecureApp {
   }
 
   /// Device ID Spoofing / Mock Identity Detection (Equivalent to FreeRASP onDeviceID)
-  /// Verifies whether the hardware-backed identity of the device (Android ID)
+  /// Verifies whether the identity of the device (Settings.Secure.ANDROID_ID)
   /// has changed since the initial installation.
   /// Prevents Device ID manipulation at the OS level.
   ///
@@ -288,37 +290,11 @@ class FlutterSecureApp {
     // iOS IDFV can change after uninstall+reinstall, but Keychain survives the
     // deletion and keeps the old value → guaranteed mismatch = false positive.
     // _checkDeviceBinding already covers iOS device binding via Keychain.
-    if (Platform.isIOS) return true;
+    if (!Platform.isAndroid) return true;
 
     try {
-      const storedIdKey = 'app_hardware_device_id';
-      const secureStorage = FlutterSecureStorage();
-
-      final deviceInfo = DeviceInfoPlugin();
-      String currentDeviceId = '';
-
-      if (Platform.isAndroid) {
-        final androidInfo = await deviceInfo.androidInfo;
-        currentDeviceId = androidInfo.id;
-      }
-
-      // Bypass check if the device ID is unreadable
-      if (currentDeviceId.isEmpty) return true;
-
-      final storedDeviceId = await secureStorage.read(key: storedIdKey);
-
-      if (storedDeviceId == null) {
-        // Initial launch: Persist the current device hardware identity in secure storage.
-        await secureStorage.write(key: storedIdKey, value: currentDeviceId);
-        return true;
-      }
-
-      // If the hardware-bound ID stored during the first run does not match the
-      // current ID, it indicates that the Device ID has been spoofed or manipulated.
-      if (storedDeviceId != currentDeviceId) {
-        return false;
-      }
-      return true;
+      final androidId = await _channel.invokeMethod<String>('getAndroidId');
+      return await isDeviceIdUnchanged(androidId, const FlutterSecureStorage());
     } catch (e) {
       debugPrint('Error in _checkDeviceIdSpoofing: $e');
       // Default to true in case of system failure to maintain user experience.
@@ -345,7 +321,10 @@ class FlutterSecureApp {
           return true;
         }
         final packageInfo = await PackageInfo.fromPlatform();
-        return _validAndroidSignatures!.contains(packageInfo.buildSignature);
+        return hashMatches(
+          packageInfo.buildSignature,
+          _validAndroidSignatures!,
+        );
       }
     } catch (e) {
       debugPrint('Error in _checkAppSignature: $e');

@@ -24,4 +24,16 @@ void main() {
       expect(fingerprintMatches(der, []), isFalse);
     });
   });
+
+  group('hashMatches', () {
+    test('accepts signatures with or without separators, in any case', () {
+      expect(hashMatches('A1B2C3', ['A1:B2:C3']), isTrue);
+      expect(hashMatches('A1B2C3', ['a1b2c3']), isTrue);
+      expect(hashMatches('A1B2C3', ['A1:B2:C4']), isFalse);
+    });
+
+    test('never matches an empty hash', () {
+      expect(hashMatches('', ['']), isFalse);
+    });
+  });
 }

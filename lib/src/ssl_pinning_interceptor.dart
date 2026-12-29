@@ -23,16 +23,17 @@ class SslPinningInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     if (bypassForLocalhost && kDebugMode) {
-      if (options.baseUrl.contains('localhost') ||
-          options.baseUrl.contains('10.0.2.2') ||
-          options.baseUrl.contains('127.0.0.1')) {
+      const localHosts = {'localhost', '10.0.2.2', '127.0.0.1'};
+      if (localHosts.contains(options.uri.host)) {
         return handler.next(options);
       }
     }
 
     try {
+      // Check the host the request is really sent to: an absolute request path
+      // overrides `baseUrl`.
       final secure = await isCertificateAllowed(
-        options.baseUrl.isNotEmpty ? Uri.parse(options.baseUrl) : options.uri,
+        options.uri,
         allowedFingerprints,
       );
 

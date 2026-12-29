@@ -25,7 +25,7 @@ Add this to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_secure_app: ^1.0.10
+  flutter_secure_app: ^1.0.11
 ```
 
 **Requirements**
@@ -66,7 +66,7 @@ void main() async {
       MyGlobalSecureConfig.appleTeamId,
     ],
     validAndroidSignatures: [
-      // e.g., 'A1:B2:C3...'
+      // SHA-256, e.g., 'A1:B2:C3...' or 'A1B2C3...'
       MyGlobalSecureConfig.androidSignature,
     ],
     onThreatDetected: (SecureAppThreatType threatType) {

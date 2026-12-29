@@ -1,3 +1,9 @@
+## 1.0.11
+
+* Fixed a false positive in `deviceIdSpoofing` on Android after an OS update. The check compared `Build.ID`, which identifies the OS build, and now uses `Settings.Secure.ANDROID_ID`. Values stored by earlier versions are ignored.
+* Fixed `validAndroidSignatures` rejecting signatures written with `:` separators or in lower case.
+* **Security:** `SslPinningInterceptor` now checks the host the request is sent to. Before, a request with an absolute URL was checked against `baseUrl` and could reach an unpinned host. If you call other hosts with the same `Dio` instance, add their fingerprints too.
+
 ## 1.0.10
 
 * Verified with Flutter 3.50 / Dart 3.14. The minimum supported SDK is still Flutter 3.44 / Dart 3.12.

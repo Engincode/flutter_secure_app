@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Debug
+import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -28,6 +29,7 @@ class FlutterSecureAppPlugin : FlutterPlugin, MethodCallHandler {
                 "isJailbreakOrHooking" -> result.success(isJailbreakOrHooking())
                 "isDebuggerConnected" -> result.success(isDebuggerConnected())
                 "isTampered" -> result.success(isTampered())
+                "getAndroidId" -> result.success(getAndroidId())
                 else -> result.notImplemented()
             }
         } catch (e: Exception) {
@@ -38,6 +40,11 @@ class FlutterSecureAppPlugin : FlutterPlugin, MethodCallHandler {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
     }
+
+    // Unique per device, user and app signing key. Unlike Build.ID it does not
+    // change with OS updates; it is reset only by a factory reset.
+    private fun getAndroidId(): String? =
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
 
     // ---------------------------------------------
     //      1) STRONG DEBUGGER / ANTI-DEBUG
