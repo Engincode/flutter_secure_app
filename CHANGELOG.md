@@ -1,3 +1,9 @@
+## 1.0.10
+
+* Verified with Flutter 3.50 / Dart 3.14. The minimum supported SDK is still Flutter 3.44 / Dart 3.12.
+* Updated the Android build to Android Gradle Plugin 9.3.1 and Kotlin 2.4.20.
+* Example: updated Gradle to 9.5.0 and migrated from `package:flutter/material.dart` to `material_ui`.
+
 ## 1.0.9
 
 * Documentation: corrected the README feature descriptions, added the requirements, and explained how to get certificate fingerprints and SPKI hashes with `openssl`.

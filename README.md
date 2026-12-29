@@ -25,7 +25,7 @@ Add this to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_secure_app: ^1.0.9
+  flutter_secure_app: ^1.0.10
 ```
 
 **Requirements**
